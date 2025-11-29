@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Unit Converter — Login</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --sidebar-bg: #1e293b;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --text-color: #f8fafc;
+            --text-muted: #94a3b8;
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --border-color: rgba(255, 255, 255, 0.1);
+            --input-bg: rgba(255, 255, 255, 0.05);
+            --shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+            --glass-border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .light-mode {
+            --bg-color: #f0f9ff;
+            --sidebar-bg: #ffffff;
+            --card-bg: rgba(255, 255, 255, 0.8);
+            --text-color: #0f172a;
+            --text-muted: #64748b;
+            --primary: #0ea5e9;
+            --primary-hover: #0284c7;
+            --border-color: rgba(0, 0, 0, 0.1);
+            --input-bg: #f1f5f9;
+            --shadow: 0 10px 30px -10px rgba(14, 165, 233, 0.15);
+            --glass-border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+        }
+
+       
+        .sidebar {
+            width: 260px;
+            background-color: var(--sidebar-bg);
+            height: 100%;
+            padding: 2rem 1rem;
+            display: flex;
+            flex-direction: column;
+            border-right: var(--glass-border);
+            z-index: 10;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            padding-left: 1rem;
+            background: linear-gradient(135deg, var(--primary), #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-badge {
+            margin-top: 1rem;
+            padding: 0.6rem 0.8rem;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.03);
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            display:flex;
+            gap:8px;
+            align-items:center;
+        }
+
+        .nav-list {
+            list-style: none;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .nav-item {
+            padding: 0.8rem 1rem;
+            margin-bottom: 0.5rem;
+            border-radius: 12px;
+            cursor: pointer;
+            color: var(--text-muted);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .nav-item:hover {
+            background-color: var(--input-bg);
+            color: var(--text-color);
+            transform: translateX(5px);
+        }
+
+        .nav-item.active {
+            background-color: var(--primary);
+            color: white;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        
+        .main-content {
+            flex: 1;
+            padding: 2rem;
+            position: relative;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+        }
+
+        .header {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3rem;
+            max-width: 1000px;
+        }
+
+        .page-title {
+            font-size: 2rem;
+            font-weight: 600;
+        }
+
+        .theme-toggle {
+            background: var(--input-bg);
+            border: var(--glass-border);
+            color: var(--text-color);
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        .theme-toggle:hover {
+            transform: rotate(15deg);
+        }
+
+        
+        .converter-container {
+            width: 100%;
+            max-width: 800px;
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 3rem;
+            box-shadow: var(--shadow);
+            border: var(--glass-border);
+            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .converter-grid {
+            display: grid;
+            grid-template-columns: 1fr 50px 1fr;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .label {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 1.2rem;
+            background: var(--input-bg);
+            border: 1px solid transparent;
+            border-radius: 16px;
+            color: var(--text-color);
+            font-size: 1.5rem;
+            font-weight: 600;
+            outline: none;
+        }
+
+        input[type="number"]:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+        }
+
+        select {
+            width: 100%;
+            padding: 1rem;
+            background: var(--input-bg);
+            border: 1px solid transparent;
+            border-radius: 12px;
+            color: var(--text-color);
+            font-size: 1rem;
+            margin-top: 10px;
+            cursor: pointer;
+            outline: none;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            background-size: 1.2em;
+        }
+
+        select:focus {
+            border-color: var(--primary);
+        }
+
+        .swap-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: button;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+            align-self: center;
+            margin-top: 30px;
+        }
+
+        .swap-btn:hover {
+            background: var(--primary-hover);
+            transform: rotate(180deg);
+        }
+
+        
+        .history-section {
+            width: 100%;
+            max-width: 800px;
+            margin-top: 2rem;
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 2rem;
+            border: var(--glass-border);
+            display: none;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .clear-btn {
+            background: transparent;
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .clear-btn:hover {
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .history-list {
+            list-style: none;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        .history-item span {
+            color: var(--text-color);
+            font-weight: 500;
+        }
+
+        
+        .login-overlay {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(180deg, rgba(2,6,23,0.85), rgba(2,6,23,0.9));
+            z-index: 1000;
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        .login-card {
+            width: 420px;
+            border-radius: 16px;
+            padding: 2rem;
+            background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+            border: 1px solid rgba(255,255,255,0.05);
+            box-shadow: 0 20px 50px rgba(2,6,23,0.7);
+            color: var(--text-color);
+        }
+
+        .login-card h2 {
+            font-size: 1.4rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .login-card p { color: var(--text-muted); margin-bottom: 1.2rem; }
+
+        .form-group { display:flex; flex-direction:column; gap:8px; margin-bottom:12px; }
+        .form-group input {
+            padding: 0.9rem 1rem;
+            border-radius: 10px;
+            border: 1px solid transparent;
+            background: rgba(255,255,255,0.02);
+            color: var(--text-color);
+            outline:none;
+        }
+        .form-actions { display:flex; gap:10px; margin-top:10px; }
+        .btn { padding: 0.8rem 1rem; border-radius:10px; border:none; cursor:pointer; font-weight:600; }
+        .btn-primary { background: var(--primary); color:white; box-shadow:0 8px 30px rgba(99,102,241,0.25); }
+        .btn-ghost { background: transparent; border: 1px solid rgba(255,255,255,0.06); color:var(--text-color); }
+
+        .login-small { font-size:0.85rem; color:var(--text-muted); margin-top:8px; }
+
+        .login-overlay.hide { opacity:0; pointer-events:none; transform: translateY(-10px); }
+ 
+        @media (max-width: 768px) {
+            body { flex-direction: column; height: auto; min-height: 100vh; }
+            .sidebar { width: 100%; height: auto; flex-direction: row; overflow-x: auto; padding:1rem; border-right:none; border-bottom: var(--glass-border); }
+            .logo { margin-bottom:0; margin-right:2rem; font-size:1.2rem; }
+            .nav-list { display:flex; gap:10px; }
+            .nav-item { margin-bottom:0; white-space:nowrap; }
+            .converter-grid { grid-template-columns:1fr; gap:10px; }
+            .swap-btn { transform: rotate(90deg); margin:0 auto; }
+            .swap-btn:hover { transform: rotate(270deg); }
+            .main-content { padding:1.5rem; }
+            .login-card { width: 92%; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="login-overlay" id="loginOverlay" aria-hidden="false">
+        <div class="login-card" role="dialog" aria-labelledby="loginTitle">
+            <h2 id="loginTitle">Welcome to UnitPro</h2>
+            <p>Sign in to save your conversions and access personalized features. (Demo login available)</p>
+            <div class="form-group">
+                <label class="login-small">Email</label>
+                <input type="email" id="loginEmail" placeholder="you@example.com" autocomplete="username">
+            </div>
+            <div class="form-group">
+                <label class="login-small">Password</label>
+                <input type="password" id="loginPassword" placeholder="password" autocomplete="current-password">
+            </div>
+            <div class="form-actions">
+                <button class="btn btn-primary" id="loginBtn">Login</button>
+                <button class="btn btn-ghost" id="guestBtn">Continue as Guest</button>
+            </div>
+            <div class="login-small">Demo credentials — <strong>demo@unitpro.test</strong> / <strong>demo123</strong></div>
+        </div>
+    </div>
+
+    <nav class="sidebar">
+        <div class="logo">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+            UnitPro
+        </div>
+        <div id="userBadge" class="user-badge">🔒 Not signed in</div>
+        <ul class="nav-list" id="navList">
+           
+        </ul>
+    </nav>
+
+    <main class="main-content" id="appMain" style="display:none">
+        <header class="header">
+            <h1 class="page-title" id="categoryTitle">Length Converter</h1>
+            <button class="theme-toggle" id="themeToggle" title="Toggle theme">
+                <svg id="themeIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+            </button>
+        <div class="menu-container" style="position:relative;"><button id="menuBtn" class="theme-toggle">☰</button><div id="menuDropdown" style="display:none; position:absolute; right:0; top:55px; background:var(--sidebar-bg); border-radius:10px; padding:0.5rem 0; border:var(--glass-border); min-width:150px;"><div class="menu-item" id="changePassBtn" style="padding:0.7rem 1rem; cursor:pointer; color:var(--text-color);">Change Password</div><div class="menu-item" id="logoutBtn" style="padding:0.7rem 1rem; cursor:pointer; color:#ef4444;">Logout</div></div></div></header>
+
+        <div class="converter-container">
+            <div class="converter-grid">
+                <div class="input-group">
+                    <label class="label">From</label>
+                    <input type="number" id="inputFrom" placeholder="0">
+                    <select id="selectFrom"></select>
+                </div>
+
+                <button class="swap-btn" id="swapBtn" title="Swap units">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg>
+                </button>
+
+                <div class="input-group">
+                    <label class="label">To</label>
+                    <input type="number" id="inputTo" placeholder="0" readonly style="cursor: default;">
+                    <select id="selectTo"></select>
+                </div>
+            </div>
+        </div>
+
+        <div class="history-section" id="historySection">
+            <div class="history-header">
+                <h3>Recent Conversions</h3>
+                <button class="clear-btn" id="clearHistory">Clear All</button>
+            </div>
+            <ul class="history-list" id="historyList"></ul>
+        </div>
+    </main>
+
+    <script>
+        const categories = {
+            length: { name: "Length", icon: "📏", base: "meter", units: { meter: 1, kilometer: 0.001, centimeter: 100, millimeter: 1000, micrometer: 1e6, nanometer: 1e9, mile: 0.000621371, yard: 1.09361, foot: 3.28084, inch: 39.3701, nautical_mile: 0.000539957 } },
+            weight: { name: "Weight", icon: "⚖️", base: "kilogram", units: { kilogram: 1, gram: 1000, milligram: 1e6, metric_ton: 0.001, pound: 2.20462, ounce: 35.274, carrat: 5000 } },
+            temperature: { name: "Temperature", icon: "🌡️", base: "celsius", units: { celsius: "C", fahrenheit: "F", kelvin: "K" } },
+            currency: { name: "Currency", icon: "💰", base: "USD", units: { USD: 1, EUR: 0.95, GBP: 0.79, INR: 85.0, JPY: 150.5, AUD: 1.54, CAD: 1.41, CHF: 0.88, CNY: 7.25 } },
+            speed: { name: "Speed", icon: "🚀", base: "mps", units: { mps: 1, kph: 3.6, mph: 2.23694, knot: 1.94384, fps: 3.28084 } },
+            area: { name: "Area", icon: "⬛", base: "sq_meter", units: { sq_meter: 1, sq_km: 1e-6, sq_mile: 3.861e-7, sq_yard: 1.19599, sq_foot: 10.7639, sq_inch: 1550.0, hectare: 1e-4, acre: 0.000247105 } },
+            volume: { name: "Volume", icon: "🧊", base: "liter", units: { liter: 1, milliliter: 1000, cubic_meter: 0.001, gallon_us: 0.264172, quart_us: 1.05669, pint_us: 2.11338, cup_us: 4.22675, fl_oz_us: 33.814, tablespoon: 67.628, teaspoon: 202.884 } },
+            time: { name: "Time", icon: "⏳", base: "second", units: { second: 1, minute: 1/60, hour: 1/3600, day: 1/86400, week: 1/604800, month: 1/2.628e6, year: 1/3.154e7 } },
+            pressure: { name: "Pressure", icon: "💨", base: "pascal", units: { pascal: 1, hpa: 0.01, kpa: 0.001, bar: 1e-5, atm: 9.8692e-6, torr: 0.00750062, psi: 0.000145038 } }
+        };
+
+        let currentCategory = 'length';
+        let history = [];
+
+        const navList = document.getElementById('navList');
+        const categoryTitle = document.getElementById('categoryTitle');
+        const inputFrom = document.getElementById('inputFrom');
+        const inputTo = document.getElementById('inputTo');
+        const selectFrom = document.getElementById('selectFrom');
+        const selectTo = document.getElementById('selectTo');
+        const swapBtn = document.getElementById('swapBtn');
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+        const historyList = document.getElementById('historyList');
+        const historySection = document.getElementById('historySection');
+        const clearHistoryBtn = document.getElementById('clearHistory');
+        const loginOverlay = document.getElementById('loginOverlay');
+        const loginBtn = document.getElementById('loginBtn');
+        const guestBtn = document.getElementById('guestBtn');
+        const loginEmail = document.getElementById('loginEmail');
+        const loginPassword = document.getElementById('loginPassword');
+        const appMain = document.getElementById('appMain');
+        const userBadge = document.getElementById('userBadge');
+
+        function init() {
+            renderSidebar();
+            loadCategory(currentCategory);
+            setupEventListeners();
+           
+            loginEmail.focus();
+        }
+
+        function renderSidebar() {
+            navList.innerHTML = '';
+            for (const key in categories) {
+                const li = document.createElement('li');
+                li.className = `nav-item ${key === currentCategory ? 'active' : ''}`;
+                li.innerHTML = `${categories[key].icon} ${categories[key].name}`;
+                li.onclick = () => {
+                    document.querySelector('.nav-item.active').classList.remove('active');
+                    li.classList.add('active');
+                    loadCategory(key);
+                };
+                navList.appendChild(li);
+            }
+        }
+
+        function loadCategory(key) {
+            currentCategory = key;
+            const data = categories[key];
+            categoryTitle.innerText = `${data.name} Converter`;
+            selectFrom.innerHTML = '';
+            selectTo.innerHTML = '';
+            const unitKeys = Object.keys(data.units);
+            unitKeys.forEach(unit => {
+                const option1 = new Option(formatUnitName(unit), unit);
+                const option2 = new Option(formatUnitName(unit), unit);
+                selectFrom.add(option1);
+                selectTo.add(option2);
+            });
+            selectFrom.selectedIndex = 0;
+            selectTo.selectedIndex = unitKeys.length > 1 ? 1 : 0;
+            inputFrom.value = '';
+            inputTo.value = '';
+        }
+
+        function formatUnitName(str) { return str.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()); }
+
+        function convert() {
+            const val = parseFloat(inputFrom.value);
+            if (isNaN(val)) { inputTo.value = ''; return; }
+            const fromUnit = selectFrom.value;
+            const toUnit = selectTo.value;
+            const categoryData = categories[currentCategory];
+            let result;
+            if (currentCategory === 'temperature') {
+                result = convertTemperature(val, fromUnit, toUnit);
+            } else {
+                const fromRate = categoryData.units[fromUnit];
+                const toRate = categoryData.units[toUnit];
+                const baseValue = val / fromRate;
+                result = baseValue * toRate;
+            }
+            inputTo.value = parseFloat(result.toPrecision(6));
+            addToHistory(val, fromUnit, inputTo.value, toUnit);
+        }
+
+        function convertTemperature(val, from, to) {
+            if (from === to) return val;
+            let celsius;
+            if (from === 'celsius') celsius = val;
+            else if (from === 'fahrenheit') celsius = (val - 32) * 5/9;
+            else if (from === 'kelvin') celsius = val - 273.15;
+            if (to === 'celsius') return celsius;
+            if (to === 'fahrenheit') return (celsius * 9/5) + 32;
+            if (to === 'kelvin') return celsius + 273.15;
+        }
+
+        function addToHistory(val, from, res, to) {
+            const entry = `${val} ${formatUnitName(from)} = ${res} ${formatUnitName(to)}`;
+            if (history.length > 0 && history[0] === entry) return;
+            history.unshift(entry);
+            if (history.length > 10) history.pop();
+            renderHistory();
+        }
+
+        function renderHistory() {
+            if (history.length === 0) { historySection.style.display = 'none'; return; }
+            historySection.style.display = 'block';
+            historyList.innerHTML = history.map(item => {
+                const parts = item.split('=');
+                return `<li class="history-item"><span>${parts[0]}</span> ➝ <span>${parts[1]}</span></li>`;
+            }).join('');
+        }
+
+        function setupEventListeners() {
+            inputFrom.addEventListener('input', convert);
+            selectFrom.addEventListener('change', convert);
+            selectTo.addEventListener('change', convert);
+            swapBtn.addEventListener('click', () => { const tempIndex = selectFrom.selectedIndex; selectFrom.selectedIndex = selectTo.selectedIndex; selectTo.selectedIndex = tempIndex; convert(); });
+            themeToggle.addEventListener('click', () => { document.body.classList.toggle('light-mode'); const isLight = document.body.classList.contains('light-mode'); themeIcon.innerHTML = isLight ? '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>' : '<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>'; });
+            clearHistoryBtn.addEventListener('click', () => { history = []; renderHistory(); });
+
+            loginBtn.addEventListener('click', handleLogin);
+            guestBtn.addEventListener('click', () => signin('Guest'));
+
+            
+            [loginEmail, loginPassword].forEach(el => el.addEventListener('keydown', (e) => { if (e.key === 'Enter') handleLogin(); }));
+        }
+
+        function handleLogin() {
+            const email = loginEmail.value.trim();
+            const pass = loginPassword.value;
+            if (!email) { loginEmail.focus(); return; }
+            
+            if (email === 'demo@unitpro.test' && pass === 'demo123') {
+                signin('Demo User');
+            } else if (email.toLowerCase().includes('@') && pass.length >= 4) {
+                signin(email.split('@')[0]);
+            } else {
+                
+                loginPassword.value = '';
+                loginPassword.placeholder = 'Try demo123 or 4+ chars';
+                loginPassword.focus();
+            }
+        }
+
+        function signin(name) {
+            userBadge.innerText = `👋 ${name}`;
+            
+            loginOverlay.classList.add('hide');
+            setTimeout(() => { loginOverlay.style.display = 'none'; appMain.style.display = 'flex'; window.scrollTo(0,0); }, 450);
+           
+            setTimeout(() => inputFrom.focus(), 600);
+        }
+
+        init();
+
+
+const menuBtn = document.getElementById('menuBtn');
+const menuDropdown = document.getElementById('menuDropdown');
+const logoutBtn = document.getElementById('logoutBtn');
+const changePassBtn = document.getElementById('changePassBtn');
+
+menuBtn.addEventListener('click', ()=>{
+    menuDropdown.style.display = menuDropdown.style.display === 'block' ? 'none' : 'block';
+});
+
+logoutBtn.addEventListener('click', ()=>{
+    location.reload();
+});
+
+changePassBtn.addEventListener('click', ()=>{
+    alert('Password change feature is demo-only.');
+});
+    </script>
+</body>
+</html>
